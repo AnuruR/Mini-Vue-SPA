@@ -1,48 +1,49 @@
-# OrderIt
+# Mini-Vue-SPA
+Data-Driven Single Page Application using VUE 3, pnpm TypeScript, and Tailwind CSS.
 
-This template should help get you started developing with Vue 3 in Vite.
+In VS Code terminal, do as follow.
 
-## Recommended IDE Setup
+cd OrderIt
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+pnpm vue@latest
 
-## Recommended Browser Setup
+Give Project Name: OrderIt
+Package Name: orderit
+Select any like prettier,lint
+Select vite 8.0(beta), vite 3.4
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Give No to "Skip template vue.app?"
 
-## Type Support for `.vue` Imports in TS
+Again in the console type,
+pnpm add -D tailwindcss @tailwindcss/vite
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
 
-## Customize configuration
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+in the file "vite.config.ts" you should add the below line. (usually 3rd line)
+import tailwindcss from '@tailwindcss/vite'
+it looks like this now:
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 
-## Project Setup
+AND inside that file plugins: it should look like this
+export default defineConfig({
+  plugins: [
+    vue(),
+    tailwindcss(),
+  ],
+})
 
-```sh
-pnpm install
-```
+Then,
+in src folder -> component folder
+copy the
+AddToCartButton.vue file AND BuyNowButton.vue file
 
-### Compile and Hot-Reload for Development
+Replace App.vue file with the given App.vue file
 
-```sh
-pnpm dev
-```
+in #main.css file clear all of it and simply copy this line
+@import "tailwindcss";
 
-### Type-Check, Compile and Minify for Production
+pnpm run dev
 
-```sh
-pnpm build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-pnpm lint
-```
+using local host you can see the webpage.
