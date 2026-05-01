@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, provide } from "vue";
 import AddToCartButton from "./components/AddToCartButton.vue";
 import BuyNowButton from "./components/BuyNowButton.vue";
+
+
+
 
 interface Producteee {
   id: number;
@@ -9,6 +12,7 @@ interface Producteee {
   description: string;
   price: number;
   thumbnail: string;
+  category: string;
 }
 
 const errmsg = ref("");
@@ -16,6 +20,15 @@ const productoo = ref<Producteee[]>([]);
 
 const isDark = ref(false);
 const toggleTheme = () => isDark.value = !isDark.value;
+
+const UserSearchedTerm = ref("");
+const UserSelectedCategory = ref("");
+
+const FilterProducts = computed(() => {
+  const MatchingTerm = {Boolean}
+  // Using .includes() allows for "partial matches,"
+})
+
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -30,7 +43,7 @@ const theme = computed(() => {
   } else {
     // LIGHT MODE COLORS
     return {
-      page: "bg-Whitw-50 text-emerald-900",
+      page: "bg-white text-emerald-900",
       card: "bg-white border-emerald-200 hover:shadow-lg text-emerald-900",
       imageBg: "bg-emerald-100",
       textMuted: "text-black",
@@ -39,6 +52,7 @@ const theme = computed(() => {
   }
 });
 
+provide('themes', theme);
 
 const fetchproduct = async () => {
   try {
@@ -74,9 +88,10 @@ onMounted(() => {
 
         <div v-for="product in productoo" :key="product.id"
           :class="theme.card"
-          class="rounded-lg shadow-md overflow-hidden border flex flex-col transition-all duration-300">
+          class="rounded-lg shadow-md border flex flex-col transition-all duration-300
+          hover:scale-105 hover:z-10 cursor-pointer">
           
-          <img :src="product.thumbnail" :alt="product.title" 
+          <img :src="product.thumbnail" :alt="product.title"
                :class="theme.imageBg"
                class="w-full h-48 object-cover object-center" />
 
@@ -93,7 +108,7 @@ onMounted(() => {
               ${{ product.price }}
             </div>
 
-            <AddToCartButton :theme="theme" />
+            <AddToCartButton/>
             <BuyNowButton :theme="theme" />
 
           </div>
