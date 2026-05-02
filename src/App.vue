@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, provide } from "vue";
 import AddToCartButton from "./components/AddToCartButton.vue";
 import BuyNowButton from "./components/BuyNowButton.vue";
+import CategoryButton from "./components/CategoryButton.vue";
 
 
 
@@ -24,10 +25,17 @@ const toggleTheme = () => isDark.value = !isDark.value;
 const UserSearchedTerm = ref("");
 const UserSelectedCategory = ref("");
 
-const FilterProducts = computed(() => {
-  const MatchingTerm = {Boolean}
-  // Using .includes() allows for "partial matches,"
-})
+const availableCategories = computed(() => {
+  return [... new Set(productoo.value.map(pro=>pro.category))];
+});
+
+const filteredProducts = computed(() => {
+  return productoo.value.filter((filteredThisProduct) => {
+  const MatchTerm = filteredThisProduct.title.toLowerCase().includes(UserSearchedTerm.value.toLowerCase());
+  const MatchCategory = UserSelectedCategory.value == "" || UserSelectedCategory.value == filteredThisProduct.category
+  return MatchTerm && MatchCategory;
+  });
+});
 
 
 const theme = computed(() => {
@@ -38,7 +46,8 @@ const theme = computed(() => {
       card: "bg-emerald-800 border-emerald-700 hover:shadow-white-900 text-white",
       imageBg: "bg-emerald-100",
       textMuted: "text-white",
-      button: "bg-emerald-700 hover:bg-emerald-600 text-white"
+      button: "bg-emerald-700 hover:bg-emerald-600 text-white",
+      input: "bg-gray-600 text-white placeholder-gray-300 border-gray-500 focus:ring-emerald-400",
     };
   } else {
     // LIGHT MODE COLORS
@@ -47,7 +56,8 @@ const theme = computed(() => {
       card: "bg-white border-emerald-200 hover:shadow-lg text-emerald-900",
       imageBg: "bg-emerald-100",
       textMuted: "text-black",
-      button: "bg-emerald-600 hover:bg-emerald-700 text-white"
+      button: "bg-emerald-600 hover:bg-emerald-700 text-white",
+      input: "bg-white text-emerald-900 placeholder-gray-400 border-emerald-300 focus:ring-emerald-500",
     };
   }
 });
@@ -56,7 +66,7 @@ provide('themes', theme);
 
 const fetchproduct = async () => {
   try {
-    const response = await fetch("https://dummyjson.com/products?limit=8");
+    const response = await fetch("https://dummyjson.com/products?limit=50");
     const data = await response.json();
     productoo.value = data.products;
   } catch (error) {
@@ -77,16 +87,33 @@ onMounted(() => {
       OrderIt
     </h1>
 
-    <div class="flex justify-center mb-8">
+    <div class="flex justify-center mb-8 gap-6">
       <button @click="toggleTheme" :class="theme.button" class="font-medium py-2 px-4 rounded transition-all duration-200">
         {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
       </button>
-    </div>
+      <select v-model="UserSelectedCategory" placeholder="Select a category" :class="theme.button" class="font-medium py-2 px-4 rounded transition-all duration-200">
+        <option value="">All Categories</option>
+        <option v-for="cat in availableCategories" :key="cat" :value="cat">
+          {{ cat.charAt(0).toUpperCase() + cat.slice(1) }}
+        </option>
+      </select>
+  
+      <!--Place CategoryButton.vue button-->
+
+      <input v-model="UserSearchedTerm" type="text" placeholder="Search products..."
+        :class="theme.input"
+        class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200"/>
+
+        <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
+        {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? "s" : "" }}
+      </span>
+    
+      </div>
 
     <div class="max-w-7xl mx-auto px-4 py-8">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
-        <div v-for="product in productoo" :key="product.id"
+        <div v-for="product in filteredProducts" :key="product.id"
           :class="theme.card"
           class="rounded-lg shadow-md border flex flex-col transition-all duration-300
           hover:scale-105 hover:z-10 cursor-pointer">
