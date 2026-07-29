@@ -26,20 +26,30 @@ const UserSearchedTerm = ref("");
 const UserSelectedCategory = ref("");
 
 const availableCategories = computed(() => {
-  return [... new Set(productoo.value.map(pro=>pro.category))];
+  return [... new Set(productoo.value.map(pro => pro.category))];
 });
 
 const filteredProducts = computed(() => {
   return productoo.value.filter((filteredThisProduct) => {
-  const MatchTerm = filteredThisProduct.title.toLowerCase().includes(UserSearchedTerm.value.toLowerCase());
-  const MatchCategory = UserSelectedCategory.value == "" || UserSelectedCategory.value == filteredThisProduct.category
-  return MatchTerm && MatchCategory;
+    const MatchTerm = filteredThisProduct.title.toLowerCase().includes(UserSearchedTerm.value.toLowerCase());
+    const MatchCategory = UserSelectedCategory.value == "" || UserSelectedCategory.value == filteredThisProduct.category
+    return MatchTerm && MatchCategory;
   });
 });
 
 provide("selectedCategory", UserSelectedCategory);
 provide("categories", availableCategories);
 provide("searchTerm", UserSearchedTerm);
+
+
+//*********************************
+const AddToCartCount = ref(0);
+const AddToCart = () => {
+  AddToCartCount.value++;
+}
+provide("AddToCart", AddToCart);
+//*********************************
+
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -85,39 +95,48 @@ onMounted(() => {
 
 <template>
   <div :class="theme.page" class="min-h-screen transition-all duration-300">
-    
-    <h1 class="text-4xl md:text-5xl font-extrabold text-center my-10 tracking-tight">
-      OrderIt
-    </h1>
+
+    <div class="relative py-10 px-4 md:px-10">
+      <h1 class="text-4xl md:text-5xl font-extrabold text-center tracking-tight">
+        OrderIt
+      </h1>
+
+      <div class="absolute top-10 right-6 md:right-10 flex items-center font-bold text-xl" :class="theme.textMuted">
+        <img src="./cart.svg" alt="Cart" class="w-8 h-8 object-contain" />
+        <span class="ml-1">
+          {{ AddToCartCount }}
+        </span>
+      </div>
+
+
+
+    </div>
 
     <div class="flex justify-center mb-8 gap-6">
-      <button @click="toggleTheme" :class="theme.button" class="font-medium py-2 px-4 rounded transition-all duration-200">
+      <button @click="toggleTheme" :class="theme.button"
+        class="font-medium py-2 px-4 rounded transition-all duration-200">
         {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
       </button>
-  
+
       <!--Place CategoryButton.vue button-->
 
-      <input v-model="UserSearchedTerm" type="text" placeholder="Search products..."
-        :class="theme.input"
-        class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200"/>
-      <CategoryButton/>
-        <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
+      <input v-model="UserSearchedTerm" type="text" placeholder="Search products..." :class="theme.input"
+        class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200" />
+      <CategoryButton />
+      <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
         {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? "s" : "" }}
       </span>
-    
-      </div>
+
+    </div>
 
     <div class="max-w-7xl mx-auto px-4 py-8">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
-        <div v-for="product in filteredProducts" :key="product.id"
-          :class="theme.card"
-          class="rounded-lg shadow-md border flex flex-col transition-all duration-300
+        <div v-for="product in filteredProducts" :key="product.id" :class="theme.card" class="rounded-lg shadow-md border flex flex-col transition-all duration-300
           hover:scale-105 hover:z-10 cursor-pointer">
-          
-          <img :src="product.thumbnail" :alt="product.title"
-               :class="theme.imageBg"
-               class="w-full h-48 object-cover object-center" />
+
+          <img :src="product.thumbnail" :alt="product.title" :class="theme.imageBg"
+            class="w-full h-48 object-cover object-center" />
 
           <div class="p-5 flex flex-col grow">
             <h1 class="text-lg font-semibold line-clamp-1" :title="product.title">
@@ -132,7 +151,7 @@ onMounted(() => {
               ${{ product.price }}
             </div>
 
-            <AddToCartButton/>
+            <AddToCartButton />
             <BuyNowButton :theme="theme" />
 
           </div>

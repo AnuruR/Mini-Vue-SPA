@@ -3,11 +3,12 @@ import { ref } from 'vue';
 import { inject } from 'vue';
 
 const theme = inject<any>('themes');
+const AddToCart = inject<() => void>("AddToCart");
 
 </script>
 <template>
-          <button
-            :class="theme.button" class="mt-4 w-full text-white font-medium py-2 px-4 rounded transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            Add to Cart
-          </button>
+  <button @click="AddToCart" :class="theme.button"
+    class="mt-4 w-full text-white font-medium py-2 px-4 rounded transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+    Add to Cart
+  </button>
 </template>
