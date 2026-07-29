@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { inject } from 'vue';
+import { ref, inject, type Ref } from 'vue';
 
 const theme = inject<any>('themes');
 </script>

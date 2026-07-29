@@ -37,6 +37,9 @@ const filteredProducts = computed(() => {
   });
 });
 
+provide("selectedCategory", UserSelectedCategory);
+provide("categories", availableCategories);
+provide("searchTerm", UserSearchedTerm);
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -91,19 +94,13 @@ onMounted(() => {
       <button @click="toggleTheme" :class="theme.button" class="font-medium py-2 px-4 rounded transition-all duration-200">
         {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
       </button>
-      <select v-model="UserSelectedCategory" placeholder="Select a category" :class="theme.button" class="font-medium py-2 px-4 rounded transition-all duration-200">
-        <option value="">All Categories</option>
-        <option v-for="cat in availableCategories" :key="cat" :value="cat">
-          {{ cat.charAt(0).toUpperCase() + cat.slice(1) }}
-        </option>
-      </select>
   
       <!--Place CategoryButton.vue button-->
 
       <input v-model="UserSearchedTerm" type="text" placeholder="Search products..."
         :class="theme.input"
         class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200"/>
-
+      <CategoryButton/>
         <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
         {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? "s" : "" }}
       </span>
