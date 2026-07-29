@@ -44,20 +44,30 @@ provide("searchTerm", UserSearchedTerm);
 
 
 //*********************************
-const AddToCartCount = ref(0);
-const AddToCart = () => {
-  AddToCartCount.value++;
+const AddToCartCount = computed(() => {
+  return cartElements.value.length;
+});
+const AddToCart = (addProduct: Producteee) => {
+  cartElements.value.push(addProduct)
 }
 provide("AddToCart", AddToCart);
 provide("AddToCartCount", AddToCartCount);
 //*********************************
 
+const cartElements = ref<Producteee[]>([]);
+
+//*********************************
 const cartToggleState = ref(false);
 const toggleCart = () => {
   cartToggleState.value = !cartToggleState.value;
 };
 provide("cartToggleState", cartToggleState);
 provide("toggleCart", toggleCart);
+//*********************************
+const totalPrice = computed(() => {
+  return cartElements.value.reduce((sum, item) => sum + item.price, 0);
+});
+//*********************************
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -156,7 +166,7 @@ onMounted(() => {
               ${{ product.price }}
             </div>
 
-            <AddToCartButton />
+            <AddToCartButton :product="product" />
             <BuyNowButton :theme="theme" />
 
           </div>
@@ -177,7 +187,16 @@ onMounted(() => {
           &times;
         </button>
       </div>
-      <p>Your Cart has {{ AddToCartCount }} items </p>
+      <div v-if="cartElements.length === 0">
+        <p> Your Cart is empty</p>
+      </div>
+      <div v-else>
+        <p>Your Cart has {{ AddToCartCount }} items </p>
+        <div v-for="item in cartElements" :key="item.id">
+          <p>{{ item.title }} - ${{ item.price }}</p>
+        </div>
+        <p class="font-bold text-lg mt-4">Total: {{ totalPrice.toFixed(2) }}</p>
+      </div>
     </div>
   </div>
 </template>
