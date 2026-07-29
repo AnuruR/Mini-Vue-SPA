@@ -52,6 +52,12 @@ provide("AddToCart", AddToCart);
 provide("AddToCartCount", AddToCartCount);
 //*********************************
 
+const cartToggleState = ref(false);
+const toggleCart = () => {
+  cartToggleState.value = !cartToggleState.value;
+};
+provide("cartToggleState", cartToggleState);
+provide("toggleCart", toggleCart);
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -157,6 +163,21 @@ onMounted(() => {
         </div>
 
       </div>
+    </div>
+
+    <div :class="[
+      cartToggleState ? 'translate-x-0' : 'translate-x-full',
+      theme.page
+    ]"
+      class="fixed top-0 right-0 h-full w-80 sm:w-96 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-emerald-500/20">
+      <div class="flex justify-between items-center pb-4 mb-4 border-b border-emerald-500/20">
+        <h2 class="text-xl font-bold">Your Cart</h2>
+        <button @click="toggleCart"
+          class="text-3xl font-bold leading-none hover:text-red-500 transition-colors focus:outline-none">
+          &times;
+        </button>
+      </div>
+      <p>Your Cart has {{ AddToCartCount }} items </p>
     </div>
   </div>
 </template>
