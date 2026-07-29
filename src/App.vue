@@ -3,6 +3,7 @@ import { ref, computed, onMounted, provide } from "vue";
 import AddToCartButton from "./components/AddToCartButton.vue";
 import BuyNowButton from "./components/BuyNowButton.vue";
 import CategoryButton from "./components/CategoryButton.vue";
+import CartButton from "./components/CartButton.vue";
 
 
 
@@ -48,6 +49,7 @@ const AddToCart = () => {
   AddToCartCount.value++;
 }
 provide("AddToCart", AddToCart);
+provide("AddToCartCount", AddToCartCount);
 //*********************************
 
 
@@ -102,10 +104,7 @@ onMounted(() => {
       </h1>
 
       <div class="absolute top-10 right-6 md:right-10 flex items-center font-bold text-xl" :class="theme.textMuted">
-        <img src="./cart.svg" alt="Cart" class="w-8 h-8 object-contain" />
-        <span class="ml-1">
-          {{ AddToCartCount }}
-        </span>
+        <CartButton />
       </div>
 
 
