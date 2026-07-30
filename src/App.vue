@@ -50,8 +50,12 @@ const AddToCartCount = computed(() => {
 const AddToCart = (addProduct: Producteee) => {
   cartElements.value.push(addProduct)
 }
+const deleteFromCart = (index: number) => {
+  cartElements.value.splice(index, 1);
+}
 provide("AddToCart", AddToCart);
 provide("AddToCartCount", AddToCartCount);
+provide("deleteFromCart", deleteFromCart);
 //*********************************
 
 const cartElements = ref<Producteee[]>([]);
@@ -191,9 +195,13 @@ onMounted(() => {
         <p> Your Cart is empty</p>
       </div>
       <div v-else>
-        <p>Your Cart has {{ AddToCartCount }} items </p>
-        <div v-for="item in cartElements" :key="item.id">
+        <p class="font-bold text-lg">Your Cart has {{ AddToCartCount }} items </p>
+        <div v-for="(item, index) in cartElements" :key="index" class="flex justify-between items-center mb-2">
           <p>{{ item.title }} - ${{ item.price }}</p>
+          <button @click="deleteFromCart(index)"
+            class="text-red-500 border border-red-500 rounded-full w-6 h-6 flex items-center justify-center text-lg leading-none focus:outline-none transition-colors duration-200 hover:bg-red-500 hover:text-white">
+            &minus;
+          </button>
         </div>
         <p class="font-bold text-lg mt-4">Total: {{ totalPrice.toFixed(2) }}</p>
       </div>
