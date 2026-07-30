@@ -183,7 +183,7 @@ onMounted(() => {
       cartToggleState ? 'translate-x-0' : 'translate-x-full',
       theme.page
     ]"
-      class="fixed top-0 right-0 h-full w-80 sm:w-96 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-emerald-500/20">
+      class="fixed top-0 right-0 h-full w-80 sm:w-96 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-emerald-500/20 p-6 overflow-y-auto">
       <div class="flex justify-between items-center pb-4 mb-4 border-b border-emerald-500/20">
         <h2 class="text-xl font-bold">Your Cart</h2>
         <button @click="toggleCart"
@@ -196,14 +196,17 @@ onMounted(() => {
       </div>
       <div v-else>
         <p class="font-bold text-lg">Your Cart has {{ AddToCartCount }} items </p>
-        <div v-for="(item, index) in cartElements" :key="index" class="flex justify-between items-center mb-2">
-          <p>{{ item.title }} - ${{ item.price }}</p>
+        <div v-for="(item, index) in cartElements" :key="index"
+          class="group flex justify-between items-center p-3 mb-2 rounded-lg transition-colors duration-200 hover:bg-emerald-500/10">
+          <p class="pr-2">{{ item.title }} - ${{ item.price }}</p>
           <button @click="deleteFromCart(index)"
-            class="text-red-500 border border-red-500 rounded-full w-6 h-6 flex items-center justify-center text-lg leading-none focus:outline-none transition-colors duration-200 hover:bg-red-500 hover:text-white">
+            class="opacity-0 group-hover:opacity-100 text-red-500 border border-red-500 rounded-full w-6 h-6 flex items-center justify-center text-lg leading-none focus:outline-none transition-all duration-200 hover:bg-red-500 hover:text-white shrink-0">
             &minus;
           </button>
         </div>
-        <p class="font-bold text-lg mt-4">Total: {{ totalPrice.toFixed(2) }}</p>
+        <div class="mt-4 pt-4 border-t border-emerald-500/20">
+          <p class="font-bold text-lg mt-4">Total: {{ totalPrice.toFixed(2) }}</p>
+        </div>
       </div>
     </div>
   </div>
