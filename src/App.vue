@@ -72,6 +72,16 @@ const totalPrice = computed(() => {
   return cartElements.value.reduce((sum, item) => sum + item.price, 0);
 });
 //*********************************
+const clickedCard = ref<Producteee | null>(null);
+const cardClicked = ref(false);
+const isCardClicked = (productToDisplay: Producteee | null = null) => {
+  clickedCard.value = productToDisplay;
+  cardClicked.value = !cardClicked.value;
+}
+
+
+//*********************************
+
 
 const theme = computed(() => {
   if (isDark.value) {
@@ -123,7 +133,8 @@ onMounted(() => {
         OrderIt
       </h1>
 
-      <div class="absolute top-10 right-6 md:right-10 flex items-center font-bold text-xl" :class="theme.textMuted">
+      <div class="absolute top-10 right-6 md:right-10 flex items-center font-bold text-xl z-50"
+        :class="theme.textMuted">
         <CartButton />
       </div>
 
@@ -151,7 +162,8 @@ onMounted(() => {
     <div class="max-w-7xl mx-auto px-4 py-8">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
-        <div v-for="product in filteredProducts" :key="product.id" :class="theme.card" class="rounded-lg shadow-md border flex flex-col transition-all duration-300
+        <div v-for="product in filteredProducts" :key="product.id" @click="isCardClicked(product)" :class="theme.card"
+          class="rounded-lg shadow-md border flex flex-col transition-all duration-300
           hover:scale-105 hover:z-10 cursor-pointer">
 
           <img :src="product.thumbnail" :alt="product.title" :class="theme.imageBg"
@@ -169,9 +181,10 @@ onMounted(() => {
             <div class="mt-4 text-xl font-bold mb-4">
               ${{ product.price }}
             </div>
-
-            <AddToCartButton :product="product" />
-            <BuyNowButton :theme="theme" />
+            <div @click.stop>
+              <AddToCartButton :product="product" />
+              <BuyNowButton :theme="theme" />
+            </div>
 
           </div>
         </div>
@@ -209,5 +222,55 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <div v-if="cardClicked" @click="isCardClicked(null)"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 transition-all duration-300">
+
+      <div @click.stop :class="theme.page"
+        class="relative w-full max-w-xl rounded-2xl shadow-2xl border border-emerald-500/20 p-6 sm:p-6 max-h-[90vh] overflow-y-auto transform transition-all flex flex-col">
+        <button @click="isCardClicked(null)"
+          class="absolute top-4 right-4 text-emerald-600 bg-white border-2 border-emerald-600 rounded-full w-8 h-8 flex items-center justify-center text-xl font-bold leading-none shadow-sm transition-all duration-200 hover:bg-emerald-600 hover:text-white focus:outline-none shrink-0 z-10">
+          &times;
+        </button>
+
+        <div v-if="clickedCard" class="flex flex-col mt-0">
+
+          <img :src="clickedCard.thumbnail" :alt="clickedCard.title" :class="theme.imageBg"
+            class="w-full h-64 object-contain rounded-xl mb-1 shadow-sm p-2" />
+
+          <div class="flex flex-col grow">
+            <h1 class="text-2xl font-bold mb-2 leading-tight pr-8">
+              {{ clickedCard.title }}
+            </h1>
+
+            <span
+              class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full w-max mb-2 capitalize">
+              {{ clickedCard.category }}
+            </span>
+
+            <p :class="theme.textMuted" class="text-base leading-relaxed mb-2 opacity-90">
+              {{ clickedCard.description }}
+            </p>
+
+            <div class="mt-auto pt-2 border-t border-emerald-500/20">
+              <div class="text-3xl font-extrabold mb-0 text-emerald-600 dark:text-emerald-400">
+                ${{ clickedCard.price }}
+              </div>
+
+              <div @click.stop class="flex flex-col sm:flex-row gap-3">
+                <div class="flex-1">
+                  <AddToCartButton :product="clickedCard" />
+                </div>
+                <div class="flex-1">
+                  <BuyNowButton :theme="theme" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
