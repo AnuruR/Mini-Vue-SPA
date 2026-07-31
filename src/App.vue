@@ -81,6 +81,9 @@ const buyNowClicked = ref(false);
 const buyNow = (productToBuy: Producteee) => {
   buyNowClicked.value = true;
   AddToCart(productToBuy);
+
+  cardClicked.value = false;
+  cartToggleState.value = false;
 }
 provide("buyNowClicked", buyNowClicked);
 provide("buyNow", buyNow);
@@ -159,8 +162,6 @@ onMounted(() => {
           {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
         </button>
 
-        <!--Place CategoryButton.vue button-->
-
         <input v-model="UserSearchedTerm" type="text" placeholder="Search products..." :class="theme.input"
           class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200" />
         <CategoryButton />
@@ -192,9 +193,9 @@ onMounted(() => {
               <div class="mt-4 text-xl font-bold mb-4">
                 ${{ product.price }}
               </div>
-              <div @click.stop>
+              <div @click.stop class="flex flex-col gap-2">
                 <AddToCartButton :product="product" />
-                <BuyNowButton :product="product" :theme="theme" />
+                <BuyNowButton :product="product" />
               </div>
 
             </div>
@@ -203,11 +204,73 @@ onMounted(() => {
         </div>
       </div>
     </div>
-    <div v-if="buyNowClicked">
 
+    <div v-if="buyNowClicked" class="p-4">
+      <div class="p-4">
+        <button @click="toggleTheme" :class="theme.button"
+          class="font-medium py-2 px-4 rounded transition-all duration-200">
+          {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
+        </button>
+      </div>
+      <div class="p-4">
+        <h2 class="text-3xl font-bold">Checking-Out</h2>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row gap-10">
+        <div class="w-full md:w-3/5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
+            <div v-for="product in cartElements" :key="product.id" :class="theme.card"
+              class="rounded-lg shadow-md border flex flex-col p-5">
+
+              <img :src="product.thumbnail" :alt="product.title" :class="theme.imageBg"
+                class="w-full h-48 object-cover object-center rounded" />
+
+              <div class="flex flex-col grow mt-4">
+                <h1 class="text-lg font-semibold line-clamp-1" :title="product.title">{{ product.title }}</h1>
+                <p :class="theme.textMuted" class="mt-2 text-sm line-clamp-2 grow">{{ product.description }}</p>
+                <div class="mt-4 text-xl font-bold mb-4">${{ product.price }}</div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="w-full md:w-2/5">
+          <div :class="theme.card" class="p-5 shadow-lg border-4 rounded-sm flex flex-col gap-5">
+
+            <h2 class="text-2xl font-black text-center tracking-wide uppercase">
+              Cart Details
+            </h2>
+
+            <div :class="theme.page" class="p-4 min-h-75 flex flex-col gap-3 rounded-sm border border-emerald-500/20">
+              <div v-for="(item, index) in cartElements" :key="index"
+                class="flex justify-between items-start font-medium text-sm">
+                <span class="pr-4 leading-tight">{{ item.title }}</span>
+                <span class="font-bold whitespace-nowrap">${{ item.price }}</span>
+              </div>
+            </div>
+
+            <div class="flex gap-3 h-14">
+              <div :class="theme.page"
+                class="border border-emerald-500/20 font-black text-xl sm:text-2xl flex items-center justify-center w-1/3 rounded-sm uppercase tracking-wider">
+                Total
+              </div>
+              <div :class="theme.page"
+                class="border border-emerald-500/20 font-black text-xl sm:text-2xl flex items-center justify-end px-4 w-2/3 rounded-sm">
+                ${{ totalPrice.toFixed(2) }}
+              </div>
+            </div>
+
+            <button :class="theme.button"
+              class="w-full py-4 font-bold text-xl uppercase tracking-widest transition-colors rounded-sm shadow-md mt-2">
+              Checkout
+            </button>
+
+          </div>
+        </div>
+      </div>
     </div>
-
     <div :class="[
       cartToggleState ? 'translate-x-0' : 'translate-x-full',
       theme.page
@@ -278,7 +341,7 @@ onMounted(() => {
                   <AddToCartButton :product="clickedCard" />
                 </div>
                 <div class="flex-1">
-                  <BuyNowButton :product="clickedCard" :theme="theme" />
+                  <BuyNowButton :product="clickedCard" />
                 </div>
               </div>
             </div>
