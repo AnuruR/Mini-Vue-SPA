@@ -87,6 +87,15 @@ const buyNow = (productToBuy: Producteee) => {
 }
 provide("buyNowClicked", buyNowClicked);
 provide("buyNow", buyNow);
+
+//*********************************
+const checkoutMsg = ref("");
+const checkout = () => {
+  buyNowClicked.value = false;
+  cartElements.value = [];
+  checkoutMsg.value = "Thank you for your purchase!";
+  alert(checkoutMsg.value);
+}
 //*********************************
 
 
@@ -262,7 +271,7 @@ onMounted(() => {
               </div>
             </div>
 
-            <button :class="theme.button"
+            <button :class="theme.button" @click="checkout"
               class="w-full py-4 font-bold text-xl uppercase tracking-widest transition-colors rounded-sm shadow-md mt-2">
               Checkout
             </button>
@@ -298,6 +307,10 @@ onMounted(() => {
         </div>
         <div class="mt-4 pt-4 border-t border-emerald-500/20">
           <p class="font-bold text-lg mt-4">Total: {{ totalPrice.toFixed(2) }}</p>
+          <button @click="buyNowClicked = true, cartToggleState = false, cardClicked = false" :class="theme.button"
+            class="mt-4 w-full text-white font-medium py-2 px-4 rounded transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Checkout
+          </button>
         </div>
       </div>
     </div>
