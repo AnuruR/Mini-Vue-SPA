@@ -5,9 +5,6 @@ import BuyNowButton from "./components/BuyNowButton.vue";
 import CategoryButton from "./components/CategoryButton.vue";
 import CartButton from "./components/CartButton.vue";
 
-
-
-
 interface Producteee {
   id: number;
   title: string;
@@ -133,8 +130,7 @@ onMounted(() => {
         OrderIt
       </h1>
 
-      <div class="absolute top-10 right-6 md:right-10 flex items-center font-bold text-xl z-50"
-        :class="theme.textMuted">
+      <div class="fixed top-10 right-6 md:right-10 flex items-center font-bold text-xl z-50" :class="theme.textMuted">
         <CartButton />
       </div>
 
@@ -142,7 +138,7 @@ onMounted(() => {
 
     </div>
 
-    <div class="flex justify-center mb-8 gap-6">
+    <div class="flex justify-center mb-8 gap-6 *:flex-wrap px-4 md:px-10">
       <button @click="toggleTheme" :class="theme.button"
         class="font-medium py-2 px-4 rounded transition-all duration-200">
         {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
