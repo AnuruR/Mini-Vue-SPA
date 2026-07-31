@@ -76,7 +76,14 @@ const isCardClicked = (productToDisplay: Producteee | null = null) => {
   cardClicked.value = !cardClicked.value;
 }
 
-
+//*********************************
+const buyNowClicked = ref(false);
+const buyNow = (productToBuy: Producteee) => {
+  buyNowClicked.value = true;
+  AddToCart(productToBuy);
+}
+provide("buyNowClicked", buyNowClicked);
+provide("buyNow", buyNow);
 //*********************************
 
 
@@ -131,61 +138,74 @@ onMounted(() => {
       </h1>
 
       <div class="fixed top-10 right-6 md:right-10 flex items-center font-bold text-xl z-50" :class="theme.textMuted">
-        <CartButton />
+        <button v-if="buyNowClicked" @click="buyNowClicked = false"
+          class="text-sm font-bold tracking-widest hover:text-emerald-500 uppercase transition-colors"
+          :class="theme.textMuted">
+          HOME
+        </button>
+
+        <div v-if="!buyNowClicked">
+          <CartButton />
+        </div>
       </div>
 
 
 
     </div>
+    <div v-if="!buyNowClicked">
+      <div class="flex justify-center mb-8 gap-6 *:flex-wrap px-4 md:px-10">
+        <button @click="toggleTheme" :class="theme.button"
+          class="font-medium py-2 px-4 rounded transition-all duration-200">
+          {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
+        </button>
 
-    <div class="flex justify-center mb-8 gap-6 *:flex-wrap px-4 md:px-10">
-      <button @click="toggleTheme" :class="theme.button"
-        class="font-medium py-2 px-4 rounded transition-all duration-200">
-        {{ isDark ? 'Switch to Light' : 'Switch to Dark' }}
-      </button>
+        <!--Place CategoryButton.vue button-->
 
-      <!--Place CategoryButton.vue button-->
+        <input v-model="UserSearchedTerm" type="text" placeholder="Search products..." :class="theme.input"
+          class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200" />
+        <CategoryButton />
+        <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
+          {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? "s" : "" }}
+        </span>
 
-      <input v-model="UserSearchedTerm" type="text" placeholder="Search products..." :class="theme.input"
-        class="flex-1 border rounded px-4 py-2 text-sm focus:outline-none focus:ring-2 transition-colors duration-200" />
-      <CategoryButton />
-      <span class="self-center text-sm font-medium opacity-70 whitespace-nowrap">
-        {{ filteredProducts.length }} result{{ filteredProducts.length !== 1 ? "s" : "" }}
-      </span>
+      </div>
 
-    </div>
+      <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
-    <div class="max-w-7xl mx-auto px-4 py-8">
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-
-        <div v-for="product in filteredProducts" :key="product.id" @click="isCardClicked(product)" :class="theme.card"
-          class="rounded-lg shadow-md border flex flex-col transition-all duration-300
+          <div v-for="product in filteredProducts" :key="product.id" @click="isCardClicked(product)" :class="theme.card"
+            class="rounded-lg shadow-md border flex flex-col transition-all duration-300
           hover:scale-105 hover:z-10 cursor-pointer">
 
-          <img :src="product.thumbnail" :alt="product.title" :class="theme.imageBg"
-            class="w-full h-48 object-cover object-center" />
+            <img :src="product.thumbnail" :alt="product.title" :class="theme.imageBg"
+              class="w-full h-48 object-cover object-center" />
 
-          <div class="p-5 flex flex-col grow">
-            <h1 class="text-lg font-semibold line-clamp-1" :title="product.title">
-              {{ product.title }}
-            </h1>
+            <div class="p-5 flex flex-col grow">
+              <h1 class="text-lg font-semibold line-clamp-1" :title="product.title">
+                {{ product.title }}
+              </h1>
 
-            <p :class="theme.textMuted" class="mt-2 text-sm line-clamp-2 grow">
-              {{ product.description }}
-            </p>
+              <p :class="theme.textMuted" class="mt-2 text-sm line-clamp-2 grow">
+                {{ product.description }}
+              </p>
 
-            <div class="mt-4 text-xl font-bold mb-4">
-              ${{ product.price }}
+              <div class="mt-4 text-xl font-bold mb-4">
+                ${{ product.price }}
+              </div>
+              <div @click.stop>
+                <AddToCartButton :product="product" />
+                <BuyNowButton :product="product" :theme="theme" />
+              </div>
+
             </div>
-            <div @click.stop>
-              <AddToCartButton :product="product" />
-              <BuyNowButton :theme="theme" />
-            </div>
-
           </div>
-        </div>
 
+        </div>
       </div>
+    </div>
+    <div v-if="buyNowClicked">
+
+
     </div>
 
     <div :class="[
@@ -258,7 +278,7 @@ onMounted(() => {
                   <AddToCartButton :product="clickedCard" />
                 </div>
                 <div class="flex-1">
-                  <BuyNowButton :theme="theme" />
+                  <BuyNowButton :product="clickedCard" :theme="theme" />
                 </div>
               </div>
             </div>
